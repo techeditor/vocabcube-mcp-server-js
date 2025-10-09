@@ -1,8 +1,8 @@
 .kiro/
 .docs/
 # data 目录规则：忽略所有文件，但允许 *.demo.xlsx 文件
-data/*
-!data/*.demo.xlsx
+**/data/*
+!**/data/*.demo.xlsx
 test/
 xiaozhi.config.json
 kiroChatExporter/
