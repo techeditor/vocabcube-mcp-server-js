@@ -1,6 +1,9 @@
 .kiro/
-.data/
+data/
+!data/Middle School English Vocabulary.demo.xlsx
+test/
 xiaozhi.config.json
+kiroChatExporter/
 
 # Node.js
 node_modules/
