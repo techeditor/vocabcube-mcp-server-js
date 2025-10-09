@@ -36,21 +36,18 @@ VocabCube是一个基于艾宾浩斯遗忘曲线的智能英文单词学习和�
 ### 安装依赖
 
 ```bash
-# 使用npm
-npm install
-
-# 或使用pnpm
+# 使用pnpm
 pnpm install
 ```
 
 ### 启动服务器
 
 ```bash
-# 直接启动MCP服务器
-node mcpServers/VocabCube/index.js
-
-# 或通过xiaozhi-client启动
+# 通过xiaozhi-client启动
 xiaozhi start
+
+# 或直接启动MCP服务器
+node mcpServers/VocabCube/index.js
 ```
 
 ### 配置说明
