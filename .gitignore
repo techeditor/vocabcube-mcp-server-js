@@ -1,4 +1,5 @@
 .kiro/
+.docs/
 data/
 !data/Middle School English Vocabulary.demo.xlsx
 test/
