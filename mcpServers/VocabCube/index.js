@@ -216,6 +216,168 @@ server.tool(
 );
 
 // 启动服务器主函数
+// 工具5: test_system - 系统测试和诊断
+server.tool(
+	"test_system",
+	"测试系统功能和健康状态，提供诊断信息和性能指标",
+	{
+		include_sample_data: z.boolean().default(false).describe("是否包含示例数据测试，默认为false"),
+		test_excel_operations: z.boolean().default(true).describe("是否测试Excel操作，默认为true")
+	},
+	async ({ include_sample_data, test_excel_operations }) => {
+		try {
+			logger.info(`调用test_system - 包含示例数据: ${include_sample_data}, 测试Excel操作: ${test_excel_operations}`);
+			
+			const testResults = {
+				success: true,
+				timestamp: new Date().toISOString(),
+				system_info: {
+					server_name: "VocabCube",
+					version: "1.0.0",
+					node_version: process.version,
+					platform: process.platform,
+					uptime: process.uptime()
+				},
+				tests: {}
+			};
+
+			// 测试1: 检查Excel文件访问
+			try {
+				const fileExists = await excelManager.checkFileExists();
+				testResults.tests.excel_file_access = {
+					status: fileExists ? "PASS" : "FAIL",
+					message: fileExists ? "Excel文件可访问" : "Excel文件不存在或无法访问",
+					file_path: dataFile
+				};
+			} catch (error) {
+				testResults.tests.excel_file_access = {
+					status: "ERROR",
+					message: `Excel文件访问测试失败: ${error.message}`,
+					file_path: dataFile
+				};
+			}
+
+			// 测试2: 测试Excel操作
+			if (test_excel_operations) {
+				try {
+					const sampleWords = await excelManager.findWordsByRange("全部", null, 1, true);
+					testResults.tests.excel_operations = {
+						status: sampleWords.success ? "PASS" : "FAIL",
+						message: sampleWords.success ? "Excel操作正常" : "Excel操作失败",
+						sample_data_count: sampleWords.words ? sampleWords.words.length : 0
+					};
+				} catch (error) {
+					testResults.tests.excel_operations = {
+						status: "ERROR",
+						message: `Excel操作测试失败: ${error.message}`
+					};
+				}
+			}
+
+			// 测试3: 艾宾浩斯算法测试
+			try {
+				const testTime = new Date().toISOString();
+				const schedule = EbbinghausAlgorithm.calculateReviewSchedule(testTime);
+				const hasAllIntervals = schedule.review_20min && schedule.review_1day && 
+					schedule.review_3day && schedule.review_1week && 
+					schedule.review_2week && schedule.review_1month;
+				
+				testResults.tests.ebbinghaus_algorithm = {
+					status: hasAllIntervals ? "PASS" : "FAIL",
+					message: hasAllIntervals ? "艾宾浩斯算法正常" : "艾宾浩斯算法异常",
+					sample_schedule: schedule
+				};
+			} catch (error) {
+				testResults.tests.ebbinghaus_algorithm = {
+					status: "ERROR",
+					message: `艾宾浩斯算法测试失败: ${error.message}`
+				};
+			}
+
+			// 测试4: 示例数据测试（可选）
+			if (include_sample_data) {
+				try {
+					// 测试获取不同课本的单词
+					const textBooks = ["七上", "七下", "八上", "八下", "九全"];
+					const sampleResults = {};
+					
+					for (const book of textBooks) {
+						try {
+							const result = await excelManager.findWordsByRange(book, null, 1, true);
+							sampleResults[book] = {
+								status: result.success ? "PASS" : "FAIL",
+								word_count: result.words ? result.words.length : 0
+							};
+						} catch (error) {
+							sampleResults[book] = {
+								status: "ERROR",
+								message: error.message
+							};
+						}
+					}
+					
+					testResults.tests.sample_data = {
+						status: "COMPLETED",
+						message: "示例数据测试完成",
+						textbook_results: sampleResults
+					};
+				} catch (error) {
+					testResults.tests.sample_data = {
+						status: "ERROR",
+						message: `示例数据测试失败: ${error.message}`
+					};
+				}
+			}
+
+			// 计算总体测试状态
+			const allTests = Object.values(testResults.tests);
+			const failedTests = allTests.filter(test => test.status === "FAIL" || test.status === "ERROR");
+			
+			if (failedTests.length > 0) {
+				testResults.success = false;
+				testResults.summary = {
+					total_tests: allTests.length,
+					passed_tests: allTests.filter(test => test.status === "PASS").length,
+					failed_tests: failedTests.length,
+					overall_status: "SOME_TESTS_FAILED"
+				};
+			} else {
+				testResults.summary = {
+					total_tests: allTests.length,
+					passed_tests: allTests.length,
+					failed_tests: 0,
+					overall_status: "ALL_TESTS_PASSED"
+				};
+			}
+
+			return {
+				content: [
+					{
+						type: "text",
+						text: JSON.stringify(testResults, null, 2)
+					}
+				]
+			};
+		} catch (error) {
+			logger.error(`test_system执行失败: ${error.message}`);
+			return {
+				content: [
+					{
+						type: "text",
+						text: JSON.stringify({
+							success: false,
+							error: error.message,
+							error_code: "SYSTEM_TEST_ERROR",
+							timestamp: new Date().toISOString()
+						})
+					}
+				],
+				isError: true
+			};
+		}
+	}
+);
+
 async function main() {
 	logger.info("启动VocabCube MCP服务器");
 

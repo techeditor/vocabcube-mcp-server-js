@@ -33,6 +33,19 @@ export class ExcelManager {
     }
 
     /**
+     * 检查Excel文件是否存在
+     * @returns {boolean} 文件是否存在
+     */
+    async checkFileExists() {
+        try {
+            return existsSync(this.filePath);
+        } catch (error) {
+            this.logger.error(`检查文件存在性失败: ${error.message}`);
+            return false;
+        }
+    }
+
+    /**
      * 加载Excel工作簿
      */
     async loadWorkbook() {
